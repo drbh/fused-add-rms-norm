@@ -1,0 +1,7 @@
+result
+build
+__pycache__
+*.pyc
+.venv
+*.egg-info
+.ruff_cache

@@ -1,0 +1,33 @@
+name: Run bench
+
+# Runs bench.py on an HF Jobs GPU: loads a model in vLLM with vs without the
+# RMSNorm kernel (pulled from drbh/fused-add-rms-norm@main) and prints a decode
+# tok/s comparison. Run "Build Kernel" first so the Hub has a fresh kernel.
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "HF model id to benchmark"
+        default: "Qwen/Qwen2.5-1.5B-Instruct"
+        required: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run bench.py on an HF Jobs GPU
+        uses: huggingface/hf-jobs-action@main
+        with:
+          token: ${{ secrets.HF_TOKEN }}
+          namespace: drbh
+          flavor: h200
+          image: ghcr.io/astral-sh/uv:python3.10-bookworm
+          timeout: "3600"
+          files: bench.py
+          script: |
+            set +x
+            export HF_TOKEN="${{ secrets.HF_TOKEN }}"
+            export VKS_MODEL="${{ github.event.inputs.model }}"
+            uv run /tmp/files/bench.py
